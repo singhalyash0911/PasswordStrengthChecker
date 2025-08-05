@@ -6,6 +6,7 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
 public class MainActivity extends AppCompatActivity {
@@ -13,6 +14,10 @@ public class MainActivity extends AppCompatActivity {
     EditText passwordInput;
     TextView strengthText;
     ImageView emojiView;
+    ProgressBar strengthBar;
+    EditText usernameField;
+    ImageView logoImage;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -22,6 +27,15 @@ public class MainActivity extends AppCompatActivity {
         passwordInput = findViewById(R.id.passwordInput);
         strengthText = findViewById(R.id.strengthText);
         emojiView = findViewById(R.id.emojiView);
+        strengthBar = findViewById(R.id.strengthBar);
+        usernameField = findViewById(R.id.usernameField);
+        logoImage = findViewById(R.id.logoImage);
+
+        // Optionally set logo programmatically
+        logoImage.setImageResource(R.drawable.app_logo);
+
+        // Set demo username (even though field is disabled)
+        usernameField.setText("demo_user");
 
         passwordInput.addTextChangedListener(new TextWatcher() {
             @Override
@@ -35,27 +49,40 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void afterTextChanged(Editable s) {}
         });
+
     }
+
 
     private void checkPasswordStrength(String password) {
         if (password.isEmpty()) {
             strengthText.setText("Enter a password");
-            emojiView.setImageResource(0); // remove image
+            emojiView.setImageResource(0);
+            strengthBar.setProgress(0);
             return;
         }
 
-        if (password.length() < 6) {
+        int strength = 0;
+
+        if (password.length() >= 6) strength += 25;
+        if (password.matches(".*[a-z].*")) strength += 15;
+        if (password.matches(".*[A-Z].*")) strength += 20;
+        if (password.matches(".*[0-9].*")) strength += 20;
+        if (password.matches(".*[@#$%^&+=!].*")) strength += 20;
+
+        strengthBar.setProgress(strength);
+
+        if (strength < 50) {
             strengthText.setText("Weak Password");
             strengthText.setTextColor(getResources().getColor(android.R.color.holo_red_dark));
-            emojiView.setImageResource(R.drawable.thumbs_down); // put image in drawable
-        } else if (password.matches("(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z]).{6,}")) {
-            strengthText.setText("Strong Password");
-            strengthText.setTextColor(getResources().getColor(android.R.color.holo_green_dark));
-            emojiView.setImageResource(R.drawable.thumbs_up); // put image in drawable
-        } else {
+            emojiView.setImageResource(R.drawable.thumbs_down);
+        } else if (strength < 80) {
             strengthText.setText("Moderate Password");
             strengthText.setTextColor(getResources().getColor(android.R.color.holo_orange_dark));
-            emojiView.setImageResource(R.drawable.peace); // optional middle emoji
+            emojiView.setImageResource(R.drawable.peace);
+        } else {
+            strengthText.setText("Strong Password");
+            strengthText.setTextColor(getResources().getColor(android.R.color.holo_green_dark));
+            emojiView.setImageResource(R.drawable.thumbs_up);
         }
     }
 }
